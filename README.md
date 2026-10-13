@@ -1,6 +1,6 @@
 # DeepfakeLens - Deepfake Detection MERN App v2.0
 
-This workspace now includes a modern MERN implementation alongside the original Django application, featuring a completely redesigned UI.
+This workspace now includes a modern MERN implementation alongside the original Django application, featuring a completely redesigned UI.It is on going on the project
 
 <!--## UI Walkthrough & Demo
 
