@@ -2,7 +2,7 @@
 
 This workspace now includes a modern MERN implementation alongside the original Django application, featuring a completely redesigned UI.
 
-## UI Walkthrough & Demo
+<!--## UI Walkthrough & Demo
 
 Below is a screen recording demonstrating the new UI redesign, featuring the modern glassmorphic workspace, responsive layout, and the seamless Light/Dark mode toggling.
 
