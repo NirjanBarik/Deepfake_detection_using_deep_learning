@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Database, UploadCloud, Sun, Moon, Hexagon, Activity, ShieldCheck, Fingerprint, Video, Clock, ChevronDown, Github, Twitter, Linkedin, Shield, Zap, Lock, ExternalLink, Mail } from 'lucide-react';
+import { Database, UploadCloud, Sun, Moon, Hexagon, Activity, ShieldCheck, Fingerprint, Video, Clock, ChevronDown, Github, Twitter, Linkedin, Shield, Zap, Lock, ExternalLink, Mail, ScanLine, FileVideo, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { API_BASE_URL, fetchHealth, fetchPredictions, uploadPrediction } from './api.js';
 
 const sequenceOptions = [10, 20, 40, 60, 80, 100];
@@ -107,6 +107,15 @@ export default function App() {
       return;
     }
 
+    function handleDrop(event) {
+      event.preventDefault();
+      const droppedFile = event.dataTransfer.files?.[0];
+      if (droppedFile?.type.startsWith('video/') || /\.(mkv|avi|wmv|flv|mov|mp4)$/i.test(droppedFile?.name || '')) {
+        setFile(droppedFile);
+        setError('');
+      }
+    }
+
     try {
       setStatus('loading');
       const data = await uploadPrediction({ file, sequenceLength });
@@ -177,14 +186,14 @@ export default function App() {
 
       <main>
         <section className="hero">
-          <div className="pill-badge">Deepfake Analysis Engine v2.0</div>
-          <h1>Detect, Analyze & Verify Your Video Content Instantly</h1>
+          <div className="pill-badge"><span className="live-dot"></span> Deepfake Analysis Engine v2.0</div>
+          <h1>See beyond the pixels.<br /><span>Verify every frame.</span></h1>
           <p>
-            Upload media and leverage state-of-the-art ResNeXt + LSTM neural networks to accurately predict and trace digital manipulation, deepfakes, and synthetic media artifacts.
+            Analyze uploaded videos with a ResNeXt50 + LSTM model and surface manipulation signals with a clear, confidence-led report.
           </p>
           <div className="hero-actions">
             <button className="btn-primary" onClick={() => document.getElementById('workspace').scrollIntoView({ behavior: 'smooth' })}>
-              Start Analysis
+              Start Analysis <ArrowRight size={17} />
             </button>
             <a href="https://github.com/NirjanBarik/Deepfake_detection_using_deep_learning" target="_blank" rel="noreferrer" className="btn-secondary" style={{textDecoration: 'none'}}>
               View Documentation
@@ -198,24 +207,33 @@ export default function App() {
               <div className="window-controls">
                 <span></span><span></span><span></span>
               </div>
-              <div className="window-title">deepfake-detector-workspace ~/analysis</div>
+              <div className="window-title"><ScanLine size={14} /> forensic-workspace</div>
+              <div className="window-secure"><ShieldCheck size={13} /> Secure session</div>
             </div>
 
             <div className="workspace-content">
               <div className="upload-panel">
-                <label className="drop-zone">
+                <label
+                  className={`drop-zone ${previewUrl ? 'has-file' : ''}`}
+                  onDragOver={(event) => event.preventDefault()}
+                  onDrop={handleDrop}
+                >
                   <input
                     type="file"
                     accept="video/*,.mkv,.avi,.wmv,.flv"
                     onChange={(event) => setFile(event.target.files?.[0] || null)}
                   />
                   {previewUrl ? (
-                    <video src={previewUrl} className="video-preview" controls />
+                    <>
+                      <video src={previewUrl} className="video-preview" controls />
+                      <div className="replace-file"><UploadCloud size={14} /> Replace video</div>
+                    </>
                   ) : (
                     <>
-                      <UploadCloud className="upload-icon" size={48} />
-                      <div className="upload-text">Drag & Drop or Click to Upload</div>
-                      <div className="upload-hint">Supports MP4, AVI, MKV up to server limits</div>
+                      <div className="upload-icon-wrap"><UploadCloud className="upload-icon" size={30} /></div>
+                      <div className="upload-text">Drop a video here</div>
+                      <div className="upload-hint">or click to browse</div>
+                      <div className="format-chips"><span>MP4</span><span>AVI</span><span>MKV</span><span>MOV</span></div>
                     </>
                   )}
                 </label>
@@ -240,11 +258,11 @@ export default function App() {
 
                 <div className="settings-group">
                   <span className="settings-label">File Summary</span>
-                  <div style={{display: 'flex', alignItems: 'center', gap: '12px'}}>
-                    <Video size={20} style={{color: 'var(--text-secondary)'}} />
+                  <div className="file-summary">
+                    <div className="file-summary-icon"><FileVideo size={18} /></div>
                     <div>
-                      <div style={{fontWeight: '600'}}>{file?.name || 'No video selected'}</div>
-                      <div style={{fontSize: '0.85rem', color: 'var(--text-secondary)'}}>{selectedFileSize || 'Waiting for input...'}</div>
+                      <div className="file-summary-name">{file?.name || 'No video selected'}</div>
+                      <div className="file-summary-size">{selectedFileSize || 'Waiting for input...'}</div>
                     </div>
                   </div>
                 </div>
@@ -253,19 +271,17 @@ export default function App() {
                 {metadata && (
                   <div className="settings-group" style={{ animation: 'fadeIn 0.5s' }}>
                     <span className="settings-label">Extracted Metadata</span>
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
-                      <div><Clock size={12} /> {metadata.duration}</div>
-                      <div><Activity size={12} /> {metadata.fps}</div>
-                      <div><Hexagon size={12} /> {metadata.codec}</div>
-                      <div><ShieldCheck size={12} /> {metadata.resolution}</div>
+                    <div className="metadata-grid">
+                      <div><Clock size={13} /> {metadata.duration}</div>
+                      <div><Activity size={13} /> {metadata.fps}</div>
+                      <div><Hexagon size={13} /> {metadata.codec}</div>
+                      <div><ShieldCheck size={13} /> {metadata.resolution}</div>
                     </div>
                   </div>
                 )}
 
                 {error && (
-                  <div style={{color: '#ff5f56', background: 'rgba(255, 95, 86, 0.1)', padding: '12px', borderRadius: '8px', marginBottom: '16px', fontSize: '0.9rem'}}>
-                    {error}
-                  </div>
+                  <div className="error-message">{error}</div>
                 )}
 
                 <button className="btn-primary analyze-btn" disabled={status === 'loading'} type="submit">
@@ -313,7 +329,7 @@ export default function App() {
               </div>
             </div>
 
-            <div className="feature-card" style={result ? {borderColor: 'var(--primary)', boxShadow: '0 0 20px rgba(109, 74, 255, 0.1)'} : {}}>
+            <div className={`feature-card ${result ? 'result-highlight' : ''}`}>
               <div className="feature-icon">
                 <Fingerprint size={24} />
               </div>
@@ -346,11 +362,11 @@ export default function App() {
                 {history.length === 0 ? (
                   <span style={{color: 'var(--text-secondary)'}}>No recent history.</span>
                 ) : (
-                  <div style={{display: 'flex', flexDirection: 'column', gap: '8px'}}>
+                  <div className="history-list">
                     {history.slice(0, 3).map(item => (
-                      <div key={item._id} style={{display: 'flex', justifyContent: 'space-between', paddingBottom: '8px', borderBottom: '1px solid var(--border-color)'}}>
-                        <span style={{textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap', maxWidth: '120px'}}>{item.originalName}</span>
-                        <span className={`result-tag ${item.label === 'FAKE' ? 'fake' : 'real'}`} style={{padding: '2px 6px', fontSize: '0.7rem'}}>
+                      <div className="history-item" key={item._id}>
+                        <span className="history-name">{item.originalName}</span>
+                        <span className={`result-tag ${item.label === 'FAKE' ? 'fake' : 'real'}`}>
                           {item.label} ({item.confidence}%)
                         </span>
                       </div>
