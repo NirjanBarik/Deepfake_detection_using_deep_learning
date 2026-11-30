@@ -129,6 +129,15 @@ export default function App() {
     }
   }
 
+  function handleDrop(event) {
+    event.preventDefault();
+    const droppedFile = event.dataTransfer.files?.[0];
+    if (droppedFile?.type.startsWith('video/') || /\.(mkv|avi|wmv|flv|mov|mp4)$/i.test(droppedFile?.name || '')) {
+      setFile(droppedFile);
+      setError('');
+    }
+  }
+
   return (
     <>
       <div className="background-orbs">
