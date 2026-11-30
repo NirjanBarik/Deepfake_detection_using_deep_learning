@@ -107,15 +107,6 @@ export default function App() {
       return;
     }
 
-    function handleDrop(event) {
-      event.preventDefault();
-      const droppedFile = event.dataTransfer.files?.[0];
-      if (droppedFile?.type.startsWith('video/') || /\.(mkv|avi|wmv|flv|mov|mp4)$/i.test(droppedFile?.name || '')) {
-        setFile(droppedFile);
-        setError('');
-      }
-    }
-
     try {
       setStatus('loading');
       const data = await uploadPrediction({ file, sequenceLength });
@@ -126,6 +117,15 @@ export default function App() {
       setError(requestError.response?.data?.message || 'Prediction failed. Check the server logs and try again.');
     } finally {
       setStatus('idle');
+    }
+  }
+
+  function handleDrop(event) {
+    event.preventDefault();
+    const droppedFile = event.dataTransfer.files?.[0];
+    if (droppedFile?.type.startsWith('video/') || /\.(mkv|avi|wmv|flv|mov|mp4)$/i.test(droppedFile?.name || '')) {
+      setFile(droppedFile);
+      setError('');
     }
   }
 
